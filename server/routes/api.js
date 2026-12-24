@@ -103,15 +103,22 @@ function buildApiRouter({ config, db, notifier, clock = () => new Date() }) {
   router.get('/catalog', (req, res) => res.json(publicCatalog(config.catalog, config.deliveryFeeCents)));
 
   // Storefront order. The request body matches what app.js already sends.
-  router.post('/order', orderLimiter, (req, res) => {
-    const input = parseStorefrontOrder(req.body, config.catalog);
-    const idempotencyKey = parseIdempotencyKey(req.get('Idempotency-Key'));
+  router.post('/order', orderLimiter, async (req, res, next) => {
+    try {
+      const input = parseStorefrontOrder(req.body, config.catalog);
+      const idempotencyKey = parseIdempotencyKey(req.get('Idempotency-Key'));
 
-    // Commits synchronously. Telegram and Facebook Messenger alerts are queued only after this returns.
-    const { order, replayed } = createOrder({ db, config, clock, input, idempotencyKey });
-    if (!replayed) notifier.notifyOrder(order.id);
+      // Commits synchronously. Telegram and Facebook Messenger alerts are queued only after this returns.
+      const { order, replayed } = createOrder({ db, config, clock, input, idempotencyKey });
+      if (!replayed) {
+        const send = notifier.notifyOrder(order.id);
+        if (config.isServerless) await send;
+      }
 
-    res.status(replayed ? 200 : 201).json(receipt(order, replayed));
+      res.status(replayed ? 200 : 201).json(receipt(order, replayed));
+    } catch (err) {
+      next(err);
+    }
   });
 
   router.post('/orders/track', trackLimiter, (req, res) => {
@@ -121,11 +128,16 @@ function buildApiRouter({ config, db, notifier, clock = () => new Date() }) {
     res.json(trackOrder({ db, orderId: body.orderId, phone }));
   });
 
-  router.post('/contact', contactLimiter, (req, res) => {
-    const input = parseContact(req.body);
-    const id = saveContactMessage({ db, clock, input });
-    notifier.notifyContact(id);
-    res.status(201).json({ ok: true });
+  router.post('/contact', contactLimiter, async (req, res, next) => {
+    try {
+      const input = parseContact(req.body);
+      const id = saveContactMessage({ db, clock, input });
+      const send = notifier.notifyContact(id);
+      if (config.isServerless) await send;
+      res.status(201).json({ ok: true });
+    } catch (err) {
+      next(err);
+    }
   });
 
   // ----- admin (header key required) -----
@@ -143,20 +155,30 @@ function buildApiRouter({ config, db, notifier, clock = () => new Date() }) {
     res.json({ ok: true, messages: rows });
   });
 
-  router.post('/orders/:id/retry-telegram', adminLimiter, admin, (req, res) => {
-    const row = db.prepare('SELECT telegram_status FROM orders WHERE id = ?').get(req.params.id);
-    if (!row) throw new AppError(404, 'NOT_FOUND', 'Order not found.');
-    if (row.telegram_status !== 'failed') throw new AppError(409, 'NOT_RETRYABLE', 'Only failed alerts can be retried.');
-    notifier.retry(req.params.id, 'telegram');
-    res.status(202).json({ ok: true });
+  router.post('/orders/:id/retry-telegram', adminLimiter, admin, async (req, res, next) => {
+    try {
+      const row = db.prepare('SELECT telegram_status FROM orders WHERE id = ?').get(req.params.id);
+      if (!row) throw new AppError(404, 'NOT_FOUND', 'Order not found.');
+      if (row.telegram_status !== 'failed') throw new AppError(409, 'NOT_RETRYABLE', 'Only failed alerts can be retried.');
+      const send = notifier.retry(req.params.id, 'telegram');
+      if (config.isServerless) await send;
+      res.status(202).json({ ok: true });
+    } catch (err) {
+      next(err);
+    }
   });
 
-  router.post('/orders/:id/retry-messenger', adminLimiter, admin, (req, res) => {
-    const row = db.prepare('SELECT messenger_status FROM orders WHERE id = ?').get(req.params.id);
-    if (!row) throw new AppError(404, 'NOT_FOUND', 'Order not found.');
-    if (row.messenger_status !== 'failed') throw new AppError(409, 'NOT_RETRYABLE', 'Only failed alerts can be retried.');
-    notifier.retry(req.params.id, 'messenger');
-    res.status(202).json({ ok: true });
+  router.post('/orders/:id/retry-messenger', adminLimiter, admin, async (req, res, next) => {
+    try {
+      const row = db.prepare('SELECT messenger_status FROM orders WHERE id = ?').get(req.params.id);
+      if (!row) throw new AppError(404, 'NOT_FOUND', 'Order not found.');
+      if (row.messenger_status !== 'failed') throw new AppError(409, 'NOT_RETRYABLE', 'Only failed alerts can be retried.');
+      const send = notifier.retry(req.params.id, 'messenger');
+      if (config.isServerless) await send;
+      res.status(202).json({ ok: true });
+    } catch (err) {
+      next(err);
+    }
   });
 
   return router;

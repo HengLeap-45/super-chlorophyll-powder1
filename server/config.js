@@ -8,11 +8,13 @@ const int = (v, fallback) => {
 
 // Pure function: pass process.env in production, or a plain object in tests.
 function loadConfig(env = process.env) {
+  const defaultDbPath = env.VERCEL ? '/tmp/orders.db' : path.join(__dirname, '..', 'data', 'orders.db');
   return {
     port: int(env.PORT, 3000),
-    dbPath: env.DB_PATH || path.join(__dirname, '..', 'data', 'orders.db'),
+    dbPath: env.DB_PATH || defaultDbPath,
     publicDir: path.join(__dirname, '..', 'public'),
-    trustProxy: int(env.TRUST_PROXY, 0),
+    trustProxy: int(env.TRUST_PROXY, env.VERCEL ? 1 : 0),
+    isServerless: Boolean(env.VERCEL),
     deliveryFeeCents: int(env.DELIVERY_FEE_CENTS, 0),
     adminKey: env.ADMIN_KEY || '',
     catalog: DEFAULT_CATALOG,
