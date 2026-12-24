@@ -16,6 +16,7 @@
   const CONTACT = {
     phone: '076 640 9906',
     telegram: 'https://t.me/+855766409906',
+    orderTelegramHandle: 'Thaleapheng',
     facebook: [
       { label: 'Facebook 1', url: 'https://web.facebook.com/profile.php?id=61597384874517' },
       { label: 'Facebook 2', url: 'https://web.facebook.com/profile.php?id=61584658867110' },
@@ -273,6 +274,21 @@
         orderKey = null;
         $('#order-id').textContent = out.orderId;
         $('#order-name').textContent = data.name;
+        const tgLink = $('#order-telegram-link');
+        if (tgLink) {
+          const lines = [
+            'NEW ORDER — SUPER CHLOROPHYLL POWDER',
+            `Order ID: ${out.orderId}`,
+            `Customer: ${data.name}`,
+            `Phone: ${out.phone || data.phone}`,
+            `Telegram: ${data.telegram}`,
+            `Address: ${data.address}, ${data.district}, ${data.province}`,
+            `Quantity: ${qty}`,
+            `Currency: ${data.currency}`,
+          ];
+          if (data.message && data.message.trim()) lines.push(`Note: ${data.message.trim()}`);
+          tgLink.href = `https://t.me/${CONTACT.orderTelegramHandle}?text=${encodeURIComponent(lines.join('\n'))}`;
+        }
         form.classList.add('hidden');
         $('#order-confirm').classList.remove('hidden');
         renderPricing();
