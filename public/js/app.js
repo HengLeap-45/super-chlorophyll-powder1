@@ -39,6 +39,7 @@
     ['benefits.html', 'Benefits', 'អត្ថប្រយោជន៍'],
     ['product.html', 'Product', 'ផលិតផល'],
     ['pricing.html', 'Shop', 'ហាង'],
+    ['seller.html', 'Seller', 'អ្នកចែកចាយ'],
     ['contact.html', 'Contact', 'ទំនាក់ទំនង'],
   ];
 
@@ -95,8 +96,8 @@
               <span class="block text-[11px] font-semibold tracking-wider text-emerald-600">Live Green • Live Better</span>
             </span>
           </a>
-          <div class="hidden items-center gap-0.5 xl:flex">
-            ${NAV.map(([href, en, km]) => `<a href="${href}" class="rounded-full px-3 py-2 text-sm font-semibold transition hover:bg-emerald-50 ${page === href ? 'bg-emerald-700 text-white shadow-[0_3px_0_#063B2B]' : 'text-emerald-900/80'}" data-en="${en}" data-km="${km}"></a>`).join('')}
+          <div class="hidden items-center gap-0.5 lg:flex">
+            ${NAV.map(([href, en, km]) => `<a href="${href}" class="whitespace-nowrap rounded-full px-2.5 py-2 text-sm font-semibold transition hover:bg-emerald-50 ${page === href ? 'bg-emerald-700 text-white shadow-[0_3px_0_#063B2B]' : 'text-emerald-900/80'}" data-en="${en}" data-km="${km}"></a>`).join('')}
           </div>
           <div class="flex items-center gap-2">
             <div class="hidden items-center rounded-full bg-emerald-700 p-0.5 md:flex">${langBtn('km', 'ខ្មែរ')}${langBtn('en', 'EN')}</div>
@@ -104,10 +105,10 @@
               ${icon.bag}
               <span id="cart-count" class="absolute -right-0.5 -top-0.5 hidden min-w-5 rounded-full bg-red-500 px-1 text-center text-xs font-bold text-white">0</span>
             </a>
-            <button id="menu-btn" type="button" aria-label="Menu" class="flex h-11 w-11 items-center justify-center rounded-full text-emerald-900 xl:hidden">${icon.menu}</button>
+            <button id="menu-btn" type="button" aria-label="Menu" class="flex h-11 w-11 items-center justify-center rounded-full text-emerald-900 lg:hidden">${icon.menu}</button>
           </div>
         </nav>
-        <div id="mobile-menu" class="mx-1 mt-2 hidden space-y-1 rounded-3xl border border-white/60 bg-white/95 p-3 shadow-xl backdrop-blur xl:hidden">
+        <div id="mobile-menu" class="mx-1 mt-2 hidden space-y-1 rounded-3xl border border-white/60 bg-white/95 p-3 shadow-xl backdrop-blur lg:hidden">
           ${NAV.map(([href, en, km]) => `<a href="${href}" class="block rounded-2xl px-4 py-3 font-semibold ${page === href ? 'bg-emerald-100 text-emerald-800' : 'text-emerald-900 hover:bg-emerald-50'}" data-en="${en}" data-km="${km}"></a>`).join('')}
           <div class="flex justify-center gap-2 pt-2">${langBtn('km', 'ខ្មែរ')}${langBtn('en', 'EN')}</div>
         </div>
@@ -128,7 +129,6 @@
             <p class="mb-3 font-semibold text-white" data-en="Explore" data-km="ស្វែងយល់"></p>
             <ul class="space-y-2 text-sm">
               ${NAV.map(([href, en, km]) => `<li><a href="${href}" class="hover:text-gold-300" data-en="${en}" data-km="${km}"></a></li>`).join('')}
-              <li><a href="seller.html" class="hover:text-gold-300" data-en="Seller" data-km="អ្នកចែកចាយ"></a></li>
             </ul>
           </div>
           <div>
