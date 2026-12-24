@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Orders | Admin</title>
+  <meta name="robots" content="noindex">
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-emerald-50 font-sans text-emerald-950">
+<div class="mx-auto max-w-5xl px-4 py-8">
+  <header class="flex flex-wrap items-center justify-between gap-4">
+    <h1 class="text-2xl font-extrabold">Orders</h1>
+    <div class="flex flex-wrap items-center gap-2">
+      <input id="key" type="password" placeholder="Admin key" class="rounded-xl border border-emerald-200 bg-white px-4 py-2 outline-none focus:border-emerald-600">
+      <button id="connect" class="rounded-xl bg-emerald-700 px-4 py-2 font-semibold text-white shadow-[0_4px_0_#063B2B] active:translate-y-0.5">Connect</button>
+      <button id="sound" class="rounded-xl border-2 border-emerald-700 px-4 py-2 font-semibold text-emerald-800">Enable sound and alerts</button>
+    </div>
+  </header>
+
+  <p id="status" class="mt-4 text-sm text-emerald-900/70">Enter the admin key and press Connect. This page checks for new orders every 15 seconds while it is open.</p>
+
+  <div class="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3">
+    <div class="rounded-2xl bg-white p-5 shadow-[0_6px_0_-2px_rgba(6,59,43,0.12)]"><p class="text-sm text-emerald-900/60">Orders</p><p id="count" class="text-3xl font-extrabold">0</p></div>
+    <div class="rounded-2xl bg-white p-5 shadow-[0_6px_0_-2px_rgba(6,59,43,0.12)]"><p class="text-sm text-emerald-900/60">Items ordered</p><p id="items" class="text-3xl font-extrabold">0</p></div>
+    <div class="col-span-2 rounded-2xl bg-white p-5 shadow-[0_6px_0_-2px_rgba(6,59,43,0.12)] sm:col-span-1"><p class="text-sm text-emerald-900/60">Last order</p><p id="last" class="text-base font-semibold">None yet</p></div>
+  </div>
+
+  <div id="list" class="mt-8 space-y-4"></div>
+</div>
+
+<script>
+(function () {
+  const $ = (s) => document.querySelector(s);
+  const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  let key = sessionStorage.getItem('admin-key') || '';
+  let seen = null; // null until the first load, so old orders do not trigger alerts
+  let timer = null;
+  let audioCtx = null;
+  const baseTitle = document.title;
+
+  function beep() {
+    if (!audioCtx) return;
+    [0, 0.25, 0.5].forEach((t) => {
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.frequency.value = 880;
+      g.gain.setValueAtTime(0.0001, audioCtx.currentTime + t);
+      g.gain.exponentialRampToValueAtTime(0.4, audioCtx.currentTime + t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + t + 0.2);
+      o.connect(g).connect(audioCtx.destination);
+      o.start(audioCtx.currentTime + t);
+      o.stop(audioCtx.currentTime + t + 0.22);
+    });
+  }
+
+  function notifyNew(order) {
+    beep();
+    document.title = '🛒 NEW ORDER | ' + baseTitle;
+    if ('Notification' in window && Notification.permission === 'granted') {
+      new Notification('New order ' + order.orderId, { body: order.name + ' · ' + order.quantity + ' item(s) · ' + order.province });
+    }
+  }
+
+  function alertLine(label, status, error, orderId, channel) {
+    const s = status || 'skipped';
+    const retryBtn =
+      s === 'failed'
+        ? ` <button type="button" data-retry-id="${esc(orderId)}" data-retry-channel="${esc(channel)}" class="ml-2 rounded-lg border border-emerald-700 px-2 py-0.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-50">Retry</button>`
+        : '';
+    const errText = s === 'failed' && error ? ` · ${esc(error)}` : '';
+    return `<p><span class="text-emerald-900/60">${esc(label)}:</span> ${esc(s)}${errText}${retryBtn}</p>`;
+  }
+
+  function card(o) {
+    return `
+      <article class="rounded-2xl bg-white p-5 shadow-[0_8px_0_-2px_rgba(6,59,43,0.1),0_16px_24px_-14px_rgba(6,59,43,0.35)]">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <p class="font-mono text-sm font-bold text-emerald-700">${esc(o.orderId)}</p>
+          <p class="text-sm text-emerald-900/60">${esc(new Date(o.createdAt).toLocaleString())}</p>
+        </div>
+        <div class="mt-3 grid gap-2 text-sm sm:grid-cols-2">
+          <p><span class="text-emerald-900/60">Name:</span> <strong>${esc(o.name)}</strong></p>
+          <p><span class="text-emerald-900/60">Phone:</span> ${esc(o.phone)}</p>
+          <p><span class="text-emerald-900/60">Telegram:</span> ${esc(o.telegram)}</p>
+          ${alertLine('Telegram alert', o.telegramStatus, o.telegramError, o.orderId, 'telegram')}
+          ${alertLine('Facebook alert', o.messengerStatus, o.messengerError, o.orderId, 'messenger')}
+          <p><span class="text-emerald-900/60">Total:</span> ${o.totalCents == null ? 'Price to be confirmed' : '$' + (o.totalCents / 100).toFixed(2)}</p>
+          <p><span class="text-emerald-900/60">Quantity:</span> <strong>${esc(o.quantity)}</strong> · ${esc(o.currency)} · Cash on Delivery</p>
+          <p class="sm:col-span-2"><span class="text-emerald-900/60">Location:</span> ${esc(o.province)}, ${esc(o.district)}</p>
+          <p class="sm:col-span-2"><span class="text-emerald-900/60">Address:</span> ${esc(o.address)}</p>
+          ${o.message ? `<p class="sm:col-span-2"><span class="text-emerald-900/60">Note:</span> ${esc(o.message)}</p>` : ''}
+        </div>
+      </article>`;
+  }
+
+  async function load() {
+    if (!key) return;
+    try {
+      const res = await fetch('/api/orders', { headers: { 'X-Admin-Key': key } });
+      const data = await res.json();
+      if (!res.ok) {
+        $('#status').textContent = data.error || 'Could not load orders.';
+        $('#status').className = 'mt-4 text-sm font-semibold text-red-600';
+        return;
+      }
+      const orders = data.orders;
+      const ids = new Set(orders.map((o) => o.orderId));
+      if (seen !== null) {
+        const fresh = orders.filter((o) => !seen.has(o.orderId));
+        if (fresh.length) notifyNew(fresh[0]);
+      }
+      seen = ids;
+
+      $('#count').textContent = orders.length;
+      $('#items').textContent = orders.reduce((s, o) => s + (Number(o.quantity) || 0), 0);
+      $('#last').textContent = orders[0] ? `${orders[0].name} · ${new Date(orders[0].createdAt).toLocaleString()}` : 'None yet';
+      $('#list').innerHTML = orders.length ? orders.map(card).join('') : '<p class="text-emerald-900/70">No orders yet.</p>';
+      $('#status').textContent = 'Connected. Last checked ' + new Date().toLocaleTimeString() + '.';
+      $('#status').className = 'mt-4 text-sm text-emerald-700';
+    } catch {
+      $('#status').textContent = 'Connection problem. Retrying…';
+      $('#status').className = 'mt-4 text-sm font-semibold text-red-600';
+    }
+  }
+
+  function startPolling() {
+    clearInterval(timer);
+    load();
+    timer = setInterval(load, 15000);
+  }
+
+  $('#connect').addEventListener('click', () => {
+    key = $('#key').value.trim();
+    sessionStorage.setItem('admin-key', key);
+    seen = null;
+    startPolling();
+  });
+
+  $('#sound').addEventListener('click', async () => {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') await audioCtx.resume();
+    if ('Notification' in window && Notification.permission === 'default') await Notification.requestPermission();
+    beep();
+    $('#sound').textContent = 'Sound and alerts enabled';
+  });
+
+  $('#list').addEventListener('click', async (e) => {
+    const btn = e.target.closest('[data-retry-id]');
+    if (!btn || !key) return;
+    const id = btn.dataset.retryId;
+    const channel = btn.dataset.retryChannel === 'messenger' ? 'messenger' : 'telegram';
+    btn.disabled = true;
+    btn.textContent = 'Retrying…';
+    try {
+      const res = await fetch(`/api/orders/${encodeURIComponent(id)}/retry-${channel}`, {
+        method: 'POST',
+        headers: { 'X-Admin-Key': key },
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        $('#status').textContent = data.error?.message || data.error || 'Retry failed.';
+        $('#status').className = 'mt-4 text-sm font-semibold text-red-600';
+      }
+      setTimeout(load, 1000);
+    } catch {
+      btn.disabled = false;
+      btn.textContent = 'Retry';
+    }
+  });
+
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) document.title = baseTitle; });
+
+  if (key) { $('#key').value = key; startPolling(); }
+})();
+</script>
+</body>
+</html>

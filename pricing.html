@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="km" data-lang="km">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pricing & Order | Unicity Super Chlorophyll Powder</title>
+  <meta name="description" content="Price, quantity and cart for Unicity Super Chlorophyll Powder, with Cash on Delivery checkout.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+Khmer:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="js/config.js"></script>
+</head>
+<body class="min-h-screen bg-white font-sans text-emerald-950 antialiased overflow-x-hidden">
+<div id="site-header"></div>
+<main>
+  <section class="relative overflow-hidden px-5 pb-12 pt-36 text-center sm:px-8">
+    <p class="text-sm font-semibold uppercase tracking-[0.2em] text-gold-600" data-en="Pricing" data-km="តម្លៃ"></p>
+    <h1 class="font-display text-4xl font-extrabold tracking-tight text-emerald-950 sm:text-5xl mt-3" data-en="Choose your quantity" data-km="ជ្រើសរើសបរិមាណ"></h1>
+  </section>
+
+  <section class="px-5 pb-16 sm:px-8">
+    <div class="mx-auto grid max-w-6xl gap-8 lg:grid-cols-2">
+      <div class="rounded-3xl border border-emerald-100 bg-white p-8 shadow-[0_1px_0_#fff_inset,0_30px_50px_-20px_rgba(6,59,43,0.30),0_8px_0_-2px_rgba(216,180,92,0.25)]" data-reveal>
+        <div class="[perspective:1200px]"><div data-tilt class="rounded-[1.5rem] bg-white p-2 shadow-[0_30px_50px_-20px_rgba(6,59,43,0.35),0_0_0_1px_rgba(216,180,92,0.4)]"><img src="images/product-poster.png" alt="Unicity Super Chlorophyll Powder" class="h-72 w-full rounded-xl object-contain"></div></div>
+        <h2 class="mt-6 font-display text-2xl font-extrabold text-emerald-950">Unicity Super Chlorophyll Powder</h2>
+        <p class="text-sm text-emerald-900/60">92 g</p>
+        <div class="mt-5 text-3xl font-extrabold text-emerald-700" id="unit"></div>
+        <p class="mt-3 text-sm text-emerald-900/70" data-en="Price not yet confirmed. Contact us to ask for the price, or place an order request." data-km="តម្លៃមិនទាន់បានបញ្ជាក់។ សូមទាក់ទងយើងដើម្បីសួរតម្លៃ ឬដាក់សំណើបញ្ជាទិញ។"></p>
+
+        <div class="mt-8 flex flex-wrap items-center gap-4">
+          <span class="text-sm font-semibold text-emerald-900" data-en="Quantity" data-km="បរិមាណ"></span>
+          <div class="inline-flex items-center rounded-full border border-emerald-200 bg-white p-1 shadow-[0_4px_0_#e5f2ea]">
+            <button id="qty-minus" type="button" class="flex h-10 w-10 items-center justify-center rounded-full text-xl text-emerald-700 hover:bg-emerald-50">−</button>
+            <input id="qty" type="number" min="1" max="99" value="1" inputmode="numeric" class="w-16 border-0 bg-transparent text-center text-lg font-bold focus:ring-0">
+            <button id="qty-plus" type="button" class="flex h-10 w-10 items-center justify-center rounded-full text-xl text-emerald-700 hover:bg-emerald-50">+</button>
+          </div>
+        </div>
+
+        <dl class="mt-8 space-y-3 border-t border-gold-500/30 pt-6 text-emerald-900/80">
+          <div class="flex justify-between gap-4"><dt data-en="Subtotal" data-km="សរុបរង"></dt><dd id="subtotal" class="font-semibold"></dd></div>
+          <div class="flex justify-between gap-4 text-xl font-bold text-emerald-950"><dt data-en="Total" data-km="សរុប"></dt><dd id="total"></dd></div>
+        </dl>
+
+        <div class="mt-8 grid gap-3 sm:grid-cols-2">
+          <button id="add-cart" type="button" class="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-b from-emerald-500 to-emerald-700 px-7 py-3.5 font-semibold text-white shadow-[0_6px_0_#063B2B,0_14px_24px_-6px_rgba(6,59,43,0.45)] transition active:translate-y-1 active:shadow-[0_2px_0_#063B2B] hover:brightness-110" data-en="Add to Cart" data-km="បន្ថែមទៅកន្ត្រក"></button>
+          <button id="buy-now" type="button" class="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-b from-gold-300 to-gold-600 px-7 py-3.5 font-semibold text-emerald-950 shadow-[0_6px_0_#8a6a2a,0_14px_24px_-6px_rgba(184,146,62,0.55)] transition active:translate-y-1 active:shadow-[0_2px_0_#8a6a2a] hover:brightness-110" data-en="Buy Now" data-km="ទិញឥឡូវនេះ"></button>
+        </div>
+      </div>
+
+      <div class="rounded-3xl border border-emerald-100 bg-white p-8 shadow-[0_1px_0_#fff_inset,0_30px_50px_-20px_rgba(6,59,43,0.30),0_8px_0_-2px_rgba(216,180,92,0.25)]" id="cart" data-reveal>
+        <h2 class="font-display text-2xl font-extrabold tracking-tight text-emerald-950 sm:text-3xl" data-en="Your cart" data-km="កន្ត្រកទិញទំនិញ"></h2>
+        <div id="cart-list" class="mt-6 space-y-4"></div>
+        <dl class="mt-8 flex justify-between border-t border-gold-500/30 pt-6 text-xl font-bold text-emerald-950"><dt data-en="Cart total" data-km="សរុបកន្ត្រក"></dt><dd id="cart-total"></dd></dl>
+        <a href="#checkout" class="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-b from-gold-300 to-gold-600 px-7 py-3.5 font-semibold text-emerald-950 shadow-[0_6px_0_#8a6a2a,0_14px_24px_-6px_rgba(184,146,62,0.55)] transition active:translate-y-1 active:shadow-[0_2px_0_#8a6a2a] hover:brightness-110 mt-6 w-full" data-en="Go to checkout" data-km="ទៅការបញ្ជាទិញ"></a>
+        <p class="mt-6 text-sm text-emerald-900/70" data-en="Exchange rate: shown in Riel only when the seller has set a rate. No offers are shown unless supplied by the seller." data-km="អត្រាប្តូរប្រាក់៖ បង្ហាញជារៀលតែនៅពេលអ្នកលក់បានកំណត់អត្រាប៉ុណ្ណោះ។ គ្មានការផ្តល់ជូនណាមួយត្រូវបានបង្ហាញ លុះត្រាតែអ្នកលក់ផ្តល់។"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="checkout" class="scroll-mt-28 px-5 pb-24 sm:px-8">
+    <div class="mx-auto max-w-4xl rounded-3xl border border-emerald-100 bg-white p-8 shadow-[0_1px_0_#fff_inset,0_30px_50px_-20px_rgba(6,59,43,0.30),0_8px_0_-2px_rgba(216,180,92,0.25)]" data-reveal>
+      <h2 class="font-display text-2xl font-extrabold tracking-tight text-emerald-950 sm:text-3xl" data-en="Checkout (Cash on Delivery)" data-km="ការបញ្ជាទិញ (ទូទាត់ពេលទទួលទំនិញ)"></h2>
+      <p id="cart-error" class="hidden mt-3 rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-700" data-en="Your cart is empty. Please add the product first." data-km="កន្ត្រករបស់អ្នកទទេ។ សូមបន្ថែមផលិតផលជាមុនសិន។"></p>
+
+      <form id="checkout-form" novalidate class="mt-8 grid gap-6 sm:grid-cols-2">
+        <div class="sm:col-span-2">
+          <label class="block text-sm font-semibold text-emerald-900" for="f-name" data-en="Full name" data-km="ឈ្មោះពេញ"></label>
+          <input id="f-name" name="name" class="mt-2 w-full rounded-2xl border border-emerald-200 bg-white px-4 py-3 text-emerald-950 outline-none transition focus:border-gold-500 focus:ring-4 focus:ring-gold-300/30" data-ph-en="Your full name" data-ph-km="ឈ្មោះពេញរបស់អ្នក">
+          <p class="hidden mt-1.5 text-sm text-red-600" data-err-for="name" data-en="Please enter your full name." data-km="សូមបញ្ចូលឈ្មោះពេញរបស់អ្នក។"></p>
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-emerald-900" for="f-phone" data-en="Phone number" data-km="លេខទូរស័ព្ទ"></label>
+          <input id="f-phone" name="phone" type="tel" class="mt-2 w-full rounded-2xl border border-emerald-200 bg-white px-4 py-3 text-emerald-950 outline-none transition focus:border-gold-500 focus:ring-4 focus:ring-gold-300/30" placeholder="076 640 9906">
+          <p class="hidden mt-1.5 text-sm text-red-600" data-err-for="phone" data-en="Please enter a valid phone number." data-km="សូមបញ្ចូលលេខទូរស័ព្ទឱ្យបានត្រឹមត្រូវ។"></p>
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-emerald-900" for="f-telegram" data-en="Telegram contact" data-km="ទំនាក់ទំនង Telegram"></label>
+          <input id="f-telegram" name="telegram" class="mt-2 w-full rounded-2xl border border-emerald-200 bg-white px-4 py-3 text-emerald-950 outline-none transition focus:border-gold-500 focus:ring-4 focus:ring-gold-300/30" placeholder="@username">
+          <p class="hidden mt-1.5 text-sm text-red-600" data-err-for="telegram" data-en="Please enter your Telegram username or phone number." data-km="សូមបញ្ចូលឈ្មោះ Telegram ឬលេខទូរស័ព្ទ។"></p>
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-sm font-semibold text-emerald-900" for="f-address" data-en="Delivery address" data-km="អាសយដ្ឋានដឹកជញ្ជូន"></label>
+          <textarea id="f-address" name="address" rows="3" class="mt-2 w-full rounded-2xl border border-emerald-200 bg-white px-4 py-3 text-emerald-950 outline-none transition focus:border-gold-500 focus:ring-4 focus:ring-gold-300/30"></textarea>
+          <p class="hidden mt-1.5 text-sm text-red-600" data-err-for="address" data-en="Please enter your delivery address." data-km="សូមបញ្ចូលអាសយដ្ឋានដឹកជញ្ជូន។"></p>
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-emerald-900" for="f-province" data-en="Province" data-km="ខេត្ត"></label>
+          <select id="f-province" name="province" class="mt-2 w-full rounded-2xl border border-emerald-200 bg-white px-4 py-3 text-emerald-950 outline-none transition focus:border-gold-500 focus:ring-4 focus:ring-gold-300/30"></select>
+          <p class="hidden mt-1.5 text-sm text-red-600" data-err-for="province" data-en="Please choose your province." data-km="សូមជ្រើសរើសខេត្ត ឬក្រុង។"></p>
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-emerald-900" for="f-district" data-en="District" data-km="ស្រុក / ខណ្ឌ"></label>
+          <input id="f-district" name="district" class="mt-2 w-full rounded-2xl border border-emerald-200 bg-white px-4 py-3 text-emerald-950 outline-none transition focus:border-gold-500 focus:ring-4 focus:ring-gold-300/30">
+          <p class="hidden mt-1.5 text-sm text-red-600" data-err-for="district" data-en="Please enter your district." data-km="សូមបញ្ចូលស្រុក ឬខណ្ឌ។"></p>
+        </div>
+        <fieldset class="sm:col-span-2">
+          <legend class="block text-sm font-semibold text-emerald-900" data-en="Preferred currency" data-km="រូបិយប័ណ្ណដែលចង់ប្រើ"></legend>
+          <div class="mt-2 grid gap-3 sm:grid-cols-2">
+            <label class="flex cursor-pointer items-center gap-3 rounded-2xl border-2 border-gold-500 bg-gold-300/10 p-4"><input type="radio" name="currency" value="USD" checked class="accent-emerald-700"><span class="font-semibold">USD</span><span class="text-sm text-emerald-900/70" data-en="US Dollar" data-km="ដុល្លារអាមេរិក"></span></label>
+            <label class="flex cursor-pointer items-center gap-3 rounded-2xl border-2 border-emerald-200 p-4"><input type="radio" name="currency" value="KHR" class="accent-emerald-700"><span class="font-semibold">KHR</span><span class="text-sm text-emerald-900/70" data-en="Cambodian Riel" data-km="រៀល"></span></label>
+          </div>
+        </fieldset>
+        <div class="sm:col-span-2 flex items-center gap-4 rounded-2xl border-2 border-gold-500 bg-gold-300/10 p-4">
+          <span class="text-2xl">💵</span><span class="font-semibold" data-en="Cash on Delivery: pay when your order arrives." data-km="ទូទាត់ពេលទទួលទំនិញ៖ បង់ប្រាក់ពេលទំនិញមកដល់។"></span>
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-sm font-semibold text-emerald-900" for="f-message" data-en="Additional message (optional)" data-km="សារបន្ថែម (ស្រេចចិត្ត)"></label>
+          <textarea id="f-message" name="message" rows="3" class="mt-2 w-full rounded-2xl border border-emerald-200 bg-white px-4 py-3 text-emerald-950 outline-none transition focus:border-gold-500 focus:ring-4 focus:ring-gold-300/30"></textarea>
+        </div>
+        <div class="sm:col-span-2">
+          <button type="submit" class="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-b from-emerald-500 to-emerald-700 px-7 py-3.5 font-semibold text-white shadow-[0_6px_0_#063B2B,0_14px_24px_-6px_rgba(6,59,43,0.45)] transition active:translate-y-1 active:shadow-[0_2px_0_#063B2B] hover:brightness-110 w-full text-lg" data-en="Place order (Cash on Delivery)" data-km="ដាក់បញ្ជាទិញ (ទូទាត់ពេលទទួល)"></button>
+        </div>
+      </form>
+
+      <div id="order-confirm" class="hidden py-6 text-center">
+        <div class="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-b from-emerald-400 to-emerald-700 text-4xl text-white shadow-[0_6px_0_#063B2B]">✓</div>
+        <h3 class="mt-6 font-display text-2xl font-extrabold"><span data-en="Thank you," data-km="សូមអរគុណ"></span> <span id="order-name"></span>!</h3>
+        <p class="mx-auto mt-3 max-w-xl text-emerald-900/75" data-en="Your order request has been received. You will pay in cash when the order is delivered. We will contact you on Telegram to confirm the details." data-km="យើងបានទទួលសំណើបញ្ជាទិញរបស់អ្នក។ អ្នកនឹងបង់ប្រាក់ជាសាច់ប្រាក់ពេលទទួលទំនិញ។ យើងនឹងទាក់ទងអ្នកតាម Telegram ដើម្បីបញ្ជាក់ព័ត៌មាន។"></p>
+        <p class="mt-6 font-semibold"><span data-en="Order ID:" data-km="លេខបញ្ជាទិញ៖"></span> <span id="order-id" class="font-mono text-emerald-700"></span></p>
+      </div>
+    </div>
+  </section>
+</main>
+<div id="site-footer"></div>
+<script src="js/app.js"></script>
+</body>
+</html>
