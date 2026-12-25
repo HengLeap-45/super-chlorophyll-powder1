@@ -32,7 +32,13 @@ test('storefront order is saved with server-computed totals and the ORD ID forma
 });
 
 test('unpriced product is saved as a request with total to be confirmed', async () => {
-  await withServer({ catalog: DEFAULT_CATALOG }, async ({ h, base }) => {
+  const unpricedCatalog = {
+    ...DEFAULT_CATALOG,
+    products: {
+      'SCP-SINGLE': { ...DEFAULT_CATALOG.products['SCP-SINGLE'], unitPriceCents: null },
+    },
+  };
+  await withServer({ catalog: unpricedCatalog }, async ({ h, base }) => {
     const res = await call(base, 'POST', '/api/order', storefrontOrder());
     assert.equal(res.status, 201);
     assert.equal(res.body.pricing.totalCents, null);

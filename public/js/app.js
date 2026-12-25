@@ -5,11 +5,11 @@
   const LANG_KEY = 'scp-lang';
   const CART_KEY = 'scp-cart';
 
-  /* ===== PRODUCT SETTINGS: placeholders until the seller supplies them ===== */
+  /* ===== PRODUCT SETTINGS ===== */
   const PRODUCT = {
     id: 'super-chlorophyll-powder',
     name: 'Unicity Super Chlorophyll Powder',
-    price: null,   // PLACEHOLDER: USD number, e.g. 25. null shows "Contact for Price".
+    price: 32,     // USD per jar ($32.00)
     khrRate: null, // PLACEHOLDER: e.g. 4100. null hides the Riel price.
   };
 
@@ -185,7 +185,10 @@
     const qty = Math.max(1, Math.min(99, parseInt(qtyInput.value, 10) || 1));
     qtyInput.value = qty;
     $('#unit').innerHTML = money(PRODUCT.price);
-    $('#subtotal').innerHTML = money(PRODUCT.price === null ? null : PRODUCT.price * qty);
+    const lineTotal = money(PRODUCT.price === null ? null : PRODUCT.price * qty);
+    $('#subtotal').innerHTML = lineTotal;
+    const totalEl = $('#total');
+    if (totalEl) totalEl.innerHTML = lineTotal;
 
     const cart = getCart();
     $('#cart-list').innerHTML = cart.qty
@@ -267,8 +270,18 @@
           if (!confirm(lang === 'km' ? DUP_KM : DUP_EN)) return; // customer chose not to send again
           res = await send(true);
         }
-        const out = await res.json();
-        if (!res.ok || !out.ok) throw new Error('rejected');
+        let out;
+        const ct = res.headers.get('content-type') || '';
+        if (res.status === 404 && !ct.includes('application/json')) {
+          // Static host fallback (no Node backend): generate a reference ID and let the buyer send directly to Telegram.
+          const d = new Date();
+          const day = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+          const ref = String(Math.floor(1000 + Math.random() * 9000));
+          out = { ok: true, orderId: `ORD-${day}-${ref}`, phone: data.phone };
+        } else {
+          out = await res.json();
+          if (!res.ok || !out.ok) throw new Error('rejected');
+        }
 
         setCart({ qty: 0 });
         orderKey = null;
@@ -284,6 +297,7 @@
             `Telegram: ${data.telegram}`,
             `Address: ${data.address}, ${data.district}, ${data.province}`,
             `Quantity: ${qty}`,
+            `Total: ${PRODUCT.price == null ? 'Price to be confirmed' : `$${(PRODUCT.price * qty).toFixed(2)}`}`,
             `Currency: ${data.currency}`,
           ];
           if (data.message && data.message.trim()) lines.push(`Note: ${data.message.trim()}`);

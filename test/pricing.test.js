@@ -25,14 +25,21 @@ test('adds delivery fee to total', () => {
   assert.equal(q(PRICED_CATALOG, { deliveryFeeCents: 100 }).totalCents, 5100);
 });
 
+const UNPRICED_CATALOG = {
+  ...DEFAULT_CATALOG,
+  products: {
+    'SCP-SINGLE': { ...DEFAULT_CATALOG.products['SCP-SINGLE'], unitPriceCents: null },
+  },
+};
+
 test('unpriced product returns a null total instead of NaN or 0', () => {
-  const r = q(DEFAULT_CATALOG);
+  const r = q(UNPRICED_CATALOG);
   assert.equal(r.unitPriceCents, null);
   assert.equal(r.totalCents, null);
 });
 
 test('promo cannot be applied before a price is set', () => {
-  const withPromo = { ...DEFAULT_CATALOG, promos: PRICED_CATALOG.promos };
+  const withPromo = { ...UNPRICED_CATALOG, promos: PRICED_CATALOG.promos };
   assert.throws(() => q(withPromo, { promoCode: 'SAVE10' }), (e) => e.code === 'PROMO_NEEDS_PRICE');
 });
 
